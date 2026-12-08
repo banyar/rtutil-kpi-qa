@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI QA</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#fff;--fg:#1d1d1b;--muted:#6b6b66;--line:#e3e2dd;--accent:#2f5bd3;--ok:#1f7a45;--warn:#a5650a;--bad:#b3261e;--chip:#efeee9;--code:#f1f0eb}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--panel:#1f1f1c;--fg:#ecebe6;--muted:#9c9b94;--line:#34332f;--accent:#7c9cf5;--ok:#5cc58a;--warn:#e0a54a;--bad:#f0837b;--chip:#2b2a27;--code:#262522}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:17px;margin:0}
+header .meta{color:var(--muted);font-size:12px}
+nav{display:flex;gap:4px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;color:var(--muted);padding:10px 12px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--fg);border-bottom-color:var(--accent)}
+main{padding:16px 20px;max-width:1500px}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{min-height:34px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:6px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+button.d{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--chip);color:var(--fg)}
+.chk{flex-direction:row;align-items:center;gap:6px;color:var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--panel)}
+.scroll{overflow:auto;max-height:560px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--chip);font-size:11.5px;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.muted{color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:96px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.line{background:var(--code);padding:8px 10px;border-radius:6px;overflow-x:auto;white-space:nowrap}
+tr.hidden td{opacity:.55}
+tr.g-odd td{background:color-mix(in srgb,var(--chip) 55%,transparent)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
+.err{color:var(--bad);white-space:pre-wrap}
+details summary{cursor:pointer;color:var(--muted)}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:12.5px;color:var(--fg);cursor:pointer;flex-direction:row;background:var(--bg)}
+.chip:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.chip input{margin:0}
+.tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;margin:0 3px 2px 0;background:var(--chip)}
+.tag.new{color:var(--ok)}.tag.q{color:var(--accent)}.tag.s{color:var(--warn)}.tag.cf{color:var(--fg)}
+.sub{font-size:11.5px;color:var(--muted)}
+.step{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.step .head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step .head b{font-size:13px}
+.step .head .sp{flex:1}
+.cfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:8px}
+.banner{border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.banner.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.banner.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--fg)}
+.waitin{width:70px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><h1>rtutil KPI QA</h1><div class="meta" id="meta">loading…</div></header>
+<nav id="tabs">
+  <button data-t="run" class="on">Batch run</button>
+  <button data-t="finder">Ticket finder</button>
+  <button data-t="builder">Test tickets</button>
+  <button data-t="inspect">Ticket inspector</button>
+  <button data-t="config">KPI config</button>
+  <button data-t="history">History</button>
+</nav>
+<main>
+
+<section id="run" class="on">
+  <div class="card">
+    <h2>Select tickets</h2>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="mode"><button data-m="ids" class="on">Ticket IDs</button><button data-m="range">Date range</button></div>
+    </div>
+    <div id="m-ids"><label>Ticket IDs (comma, space or newline separated)<textarea id="ids" placeholder="3926847, 3926850"></textarea></label></div>
+    <div id="m-range" class="grid" style="display:none">
+      <label><span>From (<span class="tz"></span>)</span><input id="from" placeholder="2026-12-01 14:00:00"></label>
+      <label><span>To (<span class="tz"></span>)</span><input id="to" placeholder="2026-12-01 14:59:59"></label>
+      <label>Lookup column<select id="lookup"></select></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Run options</h2>
+    <div class="grid">
+      <label>Workers<input id="workers" type="number" min="1" max="32"></label>
+      <label>Destination table<input id="dest"></label>
+    </div>
+    <p class="hint">Run writes KPI rows into the destination table (you are asked to confirm first). Only the configured destination table or a table whose name contains “QA” is allowed. CF / lookup / showcf settings come from the <a href="#" data-goto="config">KPI config</a> tab.</p>
+    <div class="row" style="margin-top:10px"><button class="b p" id="go">Run</button><span id="runmsg" class="muted"></span></div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<section id="finder">
+  <div class="card">
+    <h2>Find tickets to test</h2>
+    <div class="grid">
+      <label><span>From (<span class="tz"></span>)</span><input id="ffrom" placeholder="2026-12-01 00:00:00"></label>
+      <label><span>To (<span class="tz"></span>)</span><input id="fto" placeholder="2026-12-01 23:59:59"></label>
+      <label>Limit (max tickets, 1–1000)<input id="flimit" type="number" min="1" max="1000" value="50"></label>
+    </div>
+    <div class="row" style="margin-top:6px"><span class="sub">Quick:</span>
+      <button class="b" data-fq="1h">Last hour</button><button class="b" data-fq="24h">Last 24 h</button><button class="b" data-fq="7d">Last 7 days</button><button class="b" data-fq="today">Today</button>
+    </div>
+    <div style="margin-top:12px"><div class="sub" style="margin-bottom:6px">What changed in this period</div>
+      <div class="chips" id="fkinds">
+        <label class="chip"><input type="checkbox" value="create"> New ticket</label>
+        <label class="chip"><input type="checkbox" value="queue" checked> Queue changed</label>
+        <label class="chip"><input type="checkbox" value="status"> Status changed</label>
+        <label class="chip"><input type="checkbox" value="cf" checked> Custom field changed</label>
+      </div>
+    </div>
+    <div id="fcfbox" style="margin-top:10px"><div class="sub" style="margin-bottom:6px">Custom fields to look for <a href="#" id="fcfall">all</a> · <a href="#" id="fcfnone">none</a></div><div class="chips" id="fcfs"></div></div>
+    <div class="row" style="margin-top:12px">
+      <span class="sub">Match</span>
+      <div class="seg" id="fmatch"><button data-v="any" class="on">Any selected</button><button data-v="all">All selected</button></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="b p" id="fgo">Find tickets</button><span id="fmsg" class="muted"></span></div>
+    <p class="hint">Searches RT transactions (read only). Long periods are refused when they cover more than 3,000,000 transactions. Writing KPI rows and the inspector use the <a href="#" data-goto="config">KPI config</a> tab.</p>
+  </div>
+  <div id="fout"></div>
+  <div id="fresult"></div>
+</section>
+
+<section id="builder">
+  <div class="card">
+    <h2>Create a test ticket in RT</h2>
+    <div id="bstatus" class="banner warn">checking RT…</div>
+    <div class="row" style="margin-bottom:12px">
+      <label style="flex:1;min-width:260px"><span>Start from a preset scenario</span><select id="bpreset"></select></label>
+      <button class="b" id="bload" style="align-self:flex-end">Load preset</button>
+    </div>
+    <p class="hint" id="bpdesc" style="margin:-6px 0 12px"></p>
+    <div class="grid">
+      <label><span>Subject <span class="sub">(always starts with “[kpi-qa] ”)</span></span><input id="bsubject" placeholder="queue NOC → CS, resolved"></label>
+      <label>Queue<select id="bqueue" data-i="c" data-k="queue"></select></label>
+      <label><span>Status at create <span class="sub">(blank = queue default)</span></span><select id="bstat" data-i="c" data-k="status"></select></label>
+    </div>
+    <div class="sub" style="margin-top:10px">Custom fields at create <span class="sub">(blank = not set)</span></div>
+    <div class="cfgrid" id="bcreatecf"></div>
+  </div>
+  <div class="card">
+    <div class="bar"><h2 style="margin:0">Then change the ticket, step by step</h2><button class="b" id="baddstep">+ Add step</button></div>
+    <div id="bsteps"></div>
+    <p class="hint">Each step waits, then sends one update to RT. Changes in the same step, or steps less than 2 s apart, land in one transaction group: use this to test grouping.</p>
+  </div>
+  <div class="card">
+    <div class="row"><button class="b p" id="bgo">Create ticket in RT</button><button class="b" id="breset">Reset steps</button><span id="bmsg" class="muted"></span></div>
+    <div id="bout" style="margin-top:12px"></div>
+  </div>
+  <div class="card"><h2>Test tickets created here</h2><div id="bhist"></div></div>
+</section>
+
+<section id="inspect">
+  <div class="card">
+    <h2>Inspect one ticket</h2>
+    <div class="grid">
+      <label>Ticket ID<input id="itkt" type="number"></label>
+      <label>Compare with table (optional)<input id="icmp"></label>
+    </div>
+    <p class="hint">Read only: nothing is written. Shows the transactions the engine reads, how they are grouped (within 2 s), the KPI rows it builds, and a diff against an existing table.</p>
+    <div class="row" style="margin-top:10px"><button class="b p" id="igo">Inspect</button><span id="imsg" class="muted"></span></div>
+  </div>
+  <div id="iout"></div>
+</section>
+
+<section id="config">
+  <div class="card">
+    <h2>KPI config (same as the <span class="mono">kpi</span> section of .rtutil.json)</h2>
+    <div class="grid">
+      <label>customfieldlist (CF IDs)<input id="cfids" class="mono"></label>
+      <label>lookupfields (order matters inside a 2 s group)<input id="lfields" class="mono"></label>
+      <label>showcf (CF IDs that get their own KPI row)<input id="showcf" class="mono"></label>
+    </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="fixstatus"> Fix initial status (B12): take a ticket's starting Status from its first Status transaction</label>
+    <p class="hint" style="margin-top:2px">Off reproduces production, which always starts Status at “new”: a ticket created as in_progress then shows “new → resolved” instead of “in_progress → resolved”.</p>
+    <div class="row" style="margin-top:10px"><button class="b" id="resolve">Find attribute CFs by name</button><button class="b" id="reset">Reset to server defaults</button></div>
+    <div id="cfout" style="margin-top:12px"></div>
+    <p class="hint">rtdatacore's NewKpiAttribute reads these CF names, matching case exactly: <span id="attrnames" class="mono"></span>. If one is missing from customfieldlist, production panics. Here it is reported as a <b>ProdPanic</b> warning instead.</p>
+  </div>
+</section>
+
+<section id="history"><div class="card"><h2>Runs this session</h2><div id="hout"></div></div></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CFG=null, MODE='ids';
+const LS={get(k){try{return JSON.parse(localStorage.getItem('kpiqa.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('kpiqa.'+k,JSON.stringify(v))}catch{}}};
+
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'HTTP '+r.status}));
+  if(!r.ok||j?.error&&!j.summary) throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+function tab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
+  if(t==='history')loadHistory(); LS.set('tab',t)}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+document.addEventListener('click',e=>{if(e.target.dataset.goto){e.preventDefault();tab(e.target.dataset.goto)}});
+$('#mode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;$$('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#m-ids').style.display=m==='ids'?'':'none';$('#m-range').style.display=m==='range'?'':'none'};
+
+const nums=s=>s.split(/[^0-9]+/).filter(Boolean).map(Number);
+const strs=s=>s.split(/[\s,]+/).filter(Boolean);
+function kpiConfig(){return{customfieldlist:nums($('#cfids').value),lookupfields:strs($('#lfields').value),showcf:strs($('#showcf').value),fixInitialStatus:$('#fixstatus').checked}}
+function setKpi(k){$('#cfids').value=(k.customfieldlist||[]).join(', ');$('#lfields').value=(k.lookupfields||[]).join(', ');$('#showcf').value=(k.showcf||[]).join(', ');$('#fixstatus').checked=k.fixInitialStatus??CFG?.kpi?.fixInitialStatus??true}
+['cfids','lfields','showcf','fixstatus'].forEach(id=>$('#'+id).addEventListener('change',()=>{LS.set('kpi',kpiConfig());fRenderCFs()}));
+
+async function init(){
+  CFG=await api('/api/config');
+  $('#meta').textContent=`RT ${CFG.rtDb} · KPI ${CFG.kpiDb} · ${CFG.timezone}`;
+  $$('.tz').forEach(e=>e.textContent=CFG.timezone);
+  $('#lookup').innerHTML=CFG.lookupColumns.map(c=>`<option>${c}</option>`).join('');
+  $('#workers').value=CFG.workers; $('#dest').value=LS.get('dest')||CFG.destTable;
+  $('#icmp').value=LS.get('cmp')||CFG.destTable;
+  $('#attrnames').textContent=CFG.attributeNames.map(n=>`"${n}"`).join(', ');
+  setKpi(LS.get('kpi')||CFG.kpi); renderCFs(CFG.customFields);
+  const d=new Date(), p=n=>String(n).padStart(2,'0'), day=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  $('#from').value=`${day} 00:00:00`;$('#to').value=`${day} 23:59:59`;
+  fInit(day); bInit();
+  const saved=LS.get('tab'); tab(saved&&$('#'+saved)&&$(`#tabs button[data-t="${saved}"]`)?saved:'run');
+}
+function renderCFs(cfs){
+  if(!cfs?.length){$('#cfout').innerHTML='';return}
+  const sel=new Set(kpiConfig().customfieldlist);
+  $('#cfout').innerHTML=`<table><tr><th>ID</th><th>Name</th><th>Type</th><th>Applies to</th><th>State</th><th>In list</th></tr>${cfs.map(c=>`<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td>${c.type}</td><td class="mono">${c.lookupType}</td><td>${c.disabled?'<span class="bad">disabled</span>':'<span class="ok">enabled</span>'}</td><td>${sel.has(c.id)?'✓':''}</td></tr>`).join('')}</table>`;
+}
+$('#resolve').onclick=async()=>renderCFs(await api('/api/cf/resolve',{names:[]}));
+$('#reset').onclick=()=>{setKpi(CFG.kpi);LS.set('kpi',null);renderCFs(CFG.customFields);fRenderCFs()};
+$('#dest').onchange=()=>LS.set('dest',$('#dest').value); $('#icmp').onchange=()=>LS.set('cmp',$('#icmp').value);
+
+// ---------- batch run ----------
+$('#go').onclick=async()=>{
+  const req={workers:+$('#workers').value||1,dryRun:false,destTable:$('#dest').value.trim(),config:kpiConfig()};
+  if(MODE==='ids'){req.ticketIds=nums($('#ids').value);if(!req.ticketIds.length){$('#runmsg').textContent='Enter at least one ticket ID';return}}
+  else{req.from=$('#from').value;req.to=$('#to').value;req.lookup=$('#lookup').value}
+  if(!confirm(`Write KPI rows into ${req.destTable}?`))return;
+  $('#go').disabled=true;$('#runmsg').textContent='running…';
+  try{const run=await api('/api/run',req);renderRun(run,$('#result'));$('#runmsg').textContent=''}
+  catch(e){$('#runmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  finally{$('#go').disabled=false}
+};
+const insClass={inserted:'ok',duplicate:'warn',failed:'bad',skipped:'muted','dry-run':'muted'};
+function recRow(r,cls){return `<tr class="${cls} ${r.emitted?'':'hidden'}"><td class="mono">${r.tktId}</td><td class="mono">${r.txnId}</td><td class="mono">${r.txnGroup}</td><td>${esc(r.field)}</td><td>${esc(r.fromValue)}</td><td>${esc(r.toValue)}</td><td class="mono">${r.fromDatetime}</td><td class="mono">${r.toDatetime}</td><td class="mono">${r.duration}</td><td>${esc(r.tktStatus)}</td><td>${esc(r.serviceGroup)}</td><td>${esc(r.rootCause)}</td><td>${esc(r.suspectedAreaOfIssue)}</td><td>${esc(r.rootCauseCategory)}</td><td>${esc(r.serviceRootCause)}</td><td><span class="pill ${insClass[r.insert]||''}" title="${esc(r.insertError||r.skipReason)}">${r.insert||(r.emitted?'':'not emitted')}</span></td></tr>`}
+const recHead=`<tr><th>Tkt</th><th>Txn</th><th>Grp</th><th>Field</th><th>From</th><th>To</th><th>FromDatetime (UTC)</th><th>ToDatetime (UTC)</th><th>Duration</th><th>TktStatus</th><th>ServiceGroup</th><th>RootCause</th><th>SuspectedArea</th><th>RC Category</th><th>Service RC</th><th>Insert</th></tr>`;
+function flat(t,r){const k=r.KPI||{};return r.field!==undefined?r:r}
+function renderRun(run,el){
+  const s=run.summary;
+  const st=s.status==='done'?'ok':s.status==='failed'?'bad':'warn';
+  let h=`<div class="card"><h2>Result <span class="pill ${st}">${s.status}</span> <span class="muted">exit ${s.exitCode} · ${s.elapsedMs} ms${run.windowUtc?.[0]?` · UTC window ${run.windowUtc[0]} → ${run.windowUtc[1]}`:''}</span></h2>`;
+  if(run.error)h+=`<p class="err">${esc(run.error)}</p>`;
+  h+=`<div class="stats">${[['tickets',s.tickets],['records',s.records],['inserted',s.inserted,'ok'],['duplicate (1062)',s.duplicate,'warn'],['failed',s.failed,'bad'],['ticket errors',s.ticketErrors,'bad'],['prod panics',s.prodPanics,'bad'],['hidden CF rows',s.hiddenRecords],['warnings',s.warnings,'warn']]
+    .map(([k,v,c])=>`<div class="stat"><b class="${v&&c?c:''}">${v}</b><span>${k}</span></div>`).join('')}</div>
+    <p class="line mono" style="margin-top:10px">${esc(s.line)}</p>
+    <div class="row"><a class="b" href="/api/runs/${run.id}/export?format=csv"><button class="b">Download CSV</button></a><a href="/api/runs/${run.id}/export?format=json"><button class="b">Download JSON</button></a>
+    <label class="chk"><input type="checkbox" class="showhidden"> show rows prod would not insert (CF not in showcf)</label></div></div>`;
+  const tks=run.tickets||[];
+  if(tks.length){
+    h+=`<div class="card"><h2>Tickets</h2><div class="scroll" style="max-height:300px"><table><tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Txns</th><th>Rows</th><th>Warnings</th><th>Error</th><th>ms</th></tr>${tks.map(t=>{
+      const w=t.warnings||[], pp=w.some(x=>x.kind==='ProdPanic');
+      return `<tr class="click" data-tkt="${t.ticketId}"><td class="mono">${t.ticketId}</td><td>${esc(t.subject)}</td><td>${esc(t.status)}</td><td>${t.txnCount}</td><td>${(t.records||[]).filter(r=>r.emitted).length}</td><td>${w.length?`<span class="${pp?'bad':'warn'}" title="${esc(w.map(x=>x.kind+': '+x.message).join('\n'))}">${w.length}${pp?' · ProdPanic':''}</span>`:''}</td><td class="bad">${esc(t.error||t.panic)}</td><td>${t.elapsedMs}</td></tr>`}).join('')}</table></div><p class="hint">Click a ticket to open it in the inspector.</p></div>`;
+  }
+  h+=`<div class="card"><h2>KPI records</h2><div class="scroll"><table class="rtab"></table></div></div>`;
+  el.innerHTML=h;
+  // records come from the JSON export shape (flattened)
+  fetch(`/api/runs/${run.id}/export?format=json`).then(r=>r.json()).then(ex=>{
+    const shb=el.querySelector('.showhidden'), tb=el.querySelector('.rtab');
+    const draw=()=>{const sh=shb.checked;let g=0,last=null,rows=[];
+      for(const t of ex.tickets)for(const r of t.records){if(!r.emitted&&!sh)continue;const key=r.tktId+'/'+r.txnGroup;if(key!==last){g++;last=key}rows.push(recRow(r,g%2?'g-odd':''))}
+      tb.innerHTML=recHead+(rows.join('')||'<tr><td colspan="16" class="muted">no records</td></tr>')};
+    shb.onchange=draw;draw()});
+  el.querySelectorAll('tr[data-tkt]').forEach(tr=>tr.onclick=()=>{$('#itkt').value=tr.dataset.tkt;tab('inspect');inspect()});
+}
+
+// ---------- inspector ----------
+async function inspect(){
+  const id=+$('#itkt').value;if(!id)return;
+  $('#imsg').textContent='loading…';
+  try{
+    const j=await api('/api/inspect',{ticketId:id,compareTable:$('#icmp').value.trim(),config:kpiConfig()});
+    $('#imsg').textContent='';
+    const t=j.ticket;
+    let h=`<div class="card"><h2>#${t.id} ${esc(t.subject)}</h2><div class="muted">status <b>${esc(t.status)}</b> · queue ${esc(t.queue)} · created ${t.created} UTC · last updated ${t.lastUpdated} UTC</div>`;
+    if(j.panic)h+=`<p class="err">Engine panic: ${esc(j.panic)}</p>`;
+    if(j.warnings?.length)h+=`<ul>${j.warnings.map(w=>`<li class="${w.kind==='ProdPanic'?'bad':'warn'}"><b>${w.kind}</b>${w.txnId?` txn ${w.txnId}`:''}: ${esc(w.message)}</li>`).join('')}</ul>`;
+    h+=`</div><div class="card"><h2>Transactions read by the engine (${j.transactions.length})</h2><div class="scroll"><table><tr><th>Txn</th><th>Grp</th><th>Δs</th><th>Created (UTC)</th><th>Type</th><th>Field</th><th>Old</th><th>New</th></tr>${
+      (()=>{let g=0,last=null;return j.transactions.map(x=>{if(x.group!==last){g++;last=x.group}return `<tr class="${g%2?'g-odd':''}"><td class="mono">${x.id}</td><td class="mono">${x.group}</td><td class="mono ${x.gapSec!==null&&x.gapSec<=2?'warn':''}">${x.gapSec??''}</td><td class="mono">${x.created}</td><td>${x.type}</td><td>${esc(x.fieldName||x.field)}${x.fieldName&&x.fieldName!==x.field?` <span class="muted mono">${x.field}</span>`:''}</td><td>${esc(x.oldValue)}</td><td>${esc(x.newValue)}</td></tr>`}).join('')})()
+    }</table></div><p class="hint">Rows with the same group were within 2 s of the previous transaction and are processed together, ordered by lookupfields.</p></div>`;
+    h+=`<div class="card"><h2>Calculated KPI rows (${j.records.filter(r=>r.emitted).length} emitted, ${j.records.filter(r=>!r.emitted).length} not emitted)</h2><div class="scroll"><table>${recHead}${
+      (()=>{let g=0,last=null;return j.records.map(r=>{if(r.txnGroup!==last){g++;last=r.txnGroup}return recRow(r,g%2?'g-odd':'')}).join('')||'<tr><td colspan="16" class="muted">no records</td></tr>'})()}</table></div></div>`;
+    if(j.compareError)h+=`<div class="card"><p class="err">Compare: ${esc(j.compareError)}</p></div>`;
+    else if(j.diff){
+      const cls={match:'ok',attr_mismatch:'warn',missing_in_table:'bad',extra_in_table:'bad'};
+      const cnt=s=>j.diff.filter(d=>d.status===s).length;
+      h+=`<div class="card"><h2>Diff vs ${esc($('#icmp').value)} <span class="muted">${cnt('match')} match · ${cnt('attr_mismatch')} attr mismatch · ${cnt('missing_in_table')} missing in table · ${cnt('extra_in_table')} extra in table</span></h2><div class="scroll"><table><tr><th>Status</th><th>Field</th><th>From</th><th>To</th><th>FromDatetime</th><th>ToDatetime</th><th>Details</th></tr>${
+        j.diff.map(d=>`<tr><td><span class="pill ${cls[d.status]}">${d.status}</span></td><td>${esc(d.field)}</td><td>${esc(d.fromValue)}</td><td>${esc(d.toValue)}</td><td class="mono">${d.fromDatetime}</td><td class="mono">${d.toDatetime}</td><td>${esc((d.details||[]).join('; '))}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">nothing to compare</td></tr>'}</table></div></div>`;
+    }
+    $('#iout').innerHTML=h;
+  }catch(e){$('#imsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+$('#igo').onclick=()=>inspect(); $('#itkt').onkeydown=e=>{if(e.key==='Enter')inspect()};
+
+// ---------- ticket finder ----------
+let FMATCH='any', FLAST=null;
+const cfName=id=>(CFG.customFields||[]).find(c=>c.id===id)?.name||`CF ${id}`;
+function fRenderCFs(){
+  const ids=kpiConfig().customfieldlist, keep=new Set(LS.get('fcfsel')??ids);
+  $('#fcfs').innerHTML=ids.map(id=>`<label class="chip"><input type="checkbox" value="${id}" ${keep.has(id)?'checked':''}> ${esc(cfName(id))} <span class="sub mono">${id}</span></label>`).join('')||'<span class="sub">customfieldlist is empty (see KPI config tab)</span>';
+}
+function fKinds(){const o={};$$('#fkinds input').forEach(i=>o[i.value]=i.checked);return o}
+function fSaveForm(){LS.set('fform',{kinds:fKinds(),match:FMATCH,limit:+$('#flimit').value||50})}
+function fShowCFBox(){$('#fcfbox').style.display=fKinds().cf?'':'none'}
+function fInit(day){
+  $('#ffrom').value=`${day} 00:00:00`;$('#fto').value=`${day} 23:59:59`;
+  const f=LS.get('fform');
+  if(f){$$('#fkinds input').forEach(i=>i.checked=!!f.kinds?.[i.value]);FMATCH=f.match||'any';$('#flimit').value=f.limit||50}
+  $$('#fmatch button').forEach(b=>b.classList.toggle('on',b.dataset.v===FMATCH));
+  fRenderCFs(); fShowCFBox();
+}
+const fmt=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+// Browser-local "now" in the server time zone, so presets match the From/To inputs.
+const nowTZ=()=>new Date(new Date().toLocaleString('en-US',{timeZone:CFG.timezone}));
+$$('[data-fq]').forEach(b=>b.onclick=()=>{const n=nowTZ(),q=b.dataset.fq;let a=new Date(n);
+  if(q==='1h')a.setHours(a.getHours()-1);else if(q==='24h')a.setDate(a.getDate()-1);else if(q==='7d')a.setDate(a.getDate()-7);else a.setHours(0,0,0,0);
+  $('#ffrom').value=fmt(a);$('#fto').value=fmt(n)});
+$('#fkinds').onchange=()=>{fShowCFBox();fSaveForm()};
+$('#fcfs').onchange=()=>LS.set('fcfsel',$$('#fcfs input:checked').map(i=>+i.value));
+$('#fcfall').onclick=e=>{e.preventDefault();$$('#fcfs input').forEach(i=>i.checked=true);$('#fcfs').onchange()};
+$('#fcfnone').onclick=e=>{e.preventDefault();$$('#fcfs input').forEach(i=>i.checked=false);$('#fcfs').onchange()};
+$('#fmatch').onclick=e=>{const v=e.target.dataset.v;if(!v)return;FMATCH=v;$$('#fmatch button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));fSaveForm()};
+$('#flimit').onchange=fSaveForm;
+
+$('#fgo').onclick=async()=>{
+  const k=fKinds(), cfIds=$$('#fcfs input:checked').map(i=>+i.value);
+  if(!Object.values(k).some(Boolean)){$('#fmsg').innerHTML='<span class="bad">Choose at least one kind of change</span>';return}
+  if(k.cf&&!cfIds.length){$('#fmsg').innerHTML='<span class="bad">Choose at least one custom field</span>';return}
+  const req={from:$('#ffrom').value,to:$('#fto').value,...k,cfIds:cfIds.length?cfIds:kpiConfig().customfieldlist,matchAll:FMATCH==='all',limit:+$('#flimit').value||50};
+  $('#fgo').disabled=true;$('#fmsg').textContent='searching…';$('#fresult').innerHTML='';
+  try{FLAST=await api('/api/find',req);$('#fmsg').textContent='';fRender()}
+  catch(e){$('#fmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  finally{$('#fgo').disabled=false}
+};
+function fRender(){
+  const j=FLAST, ts=j.tickets;
+  const n=f=>ts.filter(f).length;
+  let h=`<div class="card"><div class="bar"><h2 style="margin:0">${ts.length} ticket${ts.length===1?'':'s'} <span class="muted">· UTC ${j.windowUtc[0]} → ${j.windowUtc[1]} · ${j.scannedTxnRange.toLocaleString()} transactions scanned</span></h2></div>`;
+  if(j.truncated)h+=`<p class="warn" style="margin:0 0 8px">Limit of ${j.limit} reached: more tickets match. Raise the limit or shorten the period.</p>`;
+  h+=`<div class="stats" style="margin-bottom:10px">${[['new',n(t=>t.creates),'new'],['queue changed',n(t=>t.queueChanges),'q'],['status changed',n(t=>t.statusChanges),'s'],['CF changed',n(t=>t.cfChanges),'cf']].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
+  if(!ts.length){$('#fout').innerHTML=h+'<p class="muted">No tickets match. Try a longer period or select more kinds.</p></div>';return}
+  h+=`<div class="bar"><div class="row"><button class="b p" id="fdry">Write KPI rows</button><button class="b" id="fsend">Send to Batch run</button><button class="b" id="fcopy">Copy IDs</button><span id="fsel" class="sub"></span></div><span class="sub">Click a row to open it in the inspector</span></div>
+  <div class="scroll" style="max-height:480px"><table><tr><th><input type="checkbox" id="fall" checked></th><th>Ticket</th><th>Subject</th><th>Status · Queue now</th><th>Changes</th><th>Queue moves</th><th>CFs changed</th><th>Last change (UTC)</th></tr>${ts.map(t=>`<tr class="click" data-ft="${t.id}">
+    <td><input type="checkbox" class="fpick" value="${t.id}" checked></td><td class="mono">${t.id}</td><td>${esc(t.subject)}</td>
+    <td>${esc(t.status)}<div class="sub">${esc(t.queue)}</div></td>
+    <td>${t.creates?'<span class="tag new">new</span>':''}${t.queueChanges?`<span class="tag q">queue ×${t.queueChanges}</span>`:''}${t.statusChanges?`<span class="tag s">status ×${t.statusChanges}</span>`:''}${t.cfChanges?`<span class="tag cf">CF ×${t.cfChanges}</span>`:''}</td>
+    <td>${t.queuePath.map(q=>`<div class="sub" style="color:var(--fg)">${esc(q)}</div>`).join('')}</td>
+    <td>${t.cfNames.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</td>
+    <td class="mono">${t.lastChange}</td></tr>`).join('')}</table></div></div>`;
+  $('#fout').innerHTML=h;
+  const picked=()=>$$('.fpick:checked').map(i=>+i.value);
+  const upd=()=>{const p=picked().length;$('#fsel').textContent=`${p} of ${ts.length} selected`;$('#fdry').disabled=$('#fsend').disabled=$('#fcopy').disabled=!p;$('#fall').checked=p===ts.length};
+  $('#fall').onchange=e=>{$$('.fpick').forEach(i=>i.checked=e.target.checked);upd()};
+  $$('.fpick').forEach(i=>{i.onclick=e=>e.stopPropagation();i.onchange=upd});
+  $$('tr[data-ft]').forEach(tr=>tr.onclick=()=>{$('#itkt').value=tr.dataset.ft;tab('inspect');inspect()});
+  $('#fdry').onclick=async()=>{
+    const ids=picked(), dest=$('#dest').value.trim();
+    if(!confirm(`Write KPI rows for ${ids.length} ticket${ids.length===1?'':'s'} into ${dest}?`))return;
+    $('#fdry').disabled=true;$('#fsel').textContent=`writing ${ids.length} tickets…`;
+    try{const run=await api('/api/run',{ticketIds:ids,workers:+$('#workers').value||4,dryRun:false,destTable:$('#dest').value.trim(),config:kpiConfig()});
+      renderRun(run,$('#fresult'));$('#fresult').scrollIntoView({behavior:'smooth'})}
+    catch(e){$('#fresult').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`}
+    finally{upd()}};
+  $('#fsend').onclick=()=>{$('#ids').value=picked().join(', ');$('#mode button[data-m="ids"]').click();tab('run')};
+  $('#fcopy').onclick=async()=>{try{await navigator.clipboard.writeText(picked().join(', '));$('#fcopy').textContent='Copied ✓'}catch{$('#fcopy').textContent='Copy failed'}setTimeout(()=>$('#fcopy').textContent='Copy IDs',1500)};
+  upd();
+}
+
+// ---------- test ticket builder ----------
+let BMETA=null, SCN=null;
+// Presets use queue names (resolved to ids on load) and CF ids:
+// 92 Root Cause, 292 Suspected Area of Issue, 295 Root Cause Category, 298 Service Root Cause.
+const NOC='Network Operation Center (NOC)', CS='Customer Support';
+const RCF={92:'Remote Resolve',295:'Customer-ONU',292:'Customer Site',298:'Remote Resolve'};
+const st=(waitSec,o={})=>({waitSec,status:'',queue:'',cfs:{},comment:'',...o});
+const PRESETS=[
+  {id:'noc-cs-resolved',name:'NOC → Customer Support, resolved',desc:'Same flow as the [acceptance] tickets: in_progress, then move to Customer Support, resolve and fill the 4 root-cause CFs in one update.',
+   create:{queue:NOC,cfs:{92:'N/A'}},steps:[st(2,{status:'in_progress'}),st(3,{status:'resolved',queue:CS,cfs:RCF,comment:'kpi-qa preset'})]},
+  {id:'status-only',name:'Status only (no queue, no CF)',desc:'new → in_progress → resolved. Expect only Status KPI rows.',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(5,{status:'resolved'})]},
+  {id:'cf-only',name:'Custom fields only',desc:'Root Cause N/A → Others → Remote Resolve, plus Suspected Area set. Status and queue never change.',
+   create:{queue:NOC,cfs:{92:'N/A'}},steps:[st(3,{cfs:{92:'Others'}}),st(3,{cfs:{92:'Remote Resolve',292:'Customer Site'}})]},
+  {id:'one-group',name:'Everything in one 2 s group',desc:'Created as in_progress, then queue, status and 4 CFs in a single update: all land in one transaction group, ordered by lookupfields. (RT does not allow new → resolved directly.)',
+   create:{queue:NOC,status:'in_progress',cfs:{}},steps:[st(3,{status:'resolved',queue:CS,cfs:RCF})]},
+  {id:'split-groups',name:'Same changes, separate groups',desc:'The one-group changes, each in its own update 3 s apart: compare its KPI rows with the one-group preset.',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(3,{queue:CS}),st(3,{cfs:{92:'Remote Resolve'}}),st(3,{cfs:{295:'Customer-ONU',292:'Customer Site',298:'Remote Resolve'}}),st(3,{status:'resolved'})]},
+  {id:'back-to-back',name:'Back-to-back updates (no wait)',desc:'Three separate updates with no wait. Each RT update takes about 2 s here, so the gap sits right at the 2 s grouping limit: check the Δs column in the inspector to see which merged. To force one group, put the changes in one step.',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(0,{queue:CS,cfs:{92:'Remote Resolve'}}),st(0,{status:'resolved'})]},
+  {id:'queue-hops',name:'Queue hops',desc:'NOC → Passive-Infra → FieldOps-Infra → NOC → Customer Support, then resolve. Expect one Queue row per hop.',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(3,{queue:'Passive-Infra'}),st(3,{queue:'FieldOps-Infra'}),st(3,{queue:NOC}),st(3,{queue:CS}),st(3,{status:'resolved',cfs:RCF})]},
+  {id:'rc-after-resolve',name:'Root cause corrected after resolve',desc:'Resolve with root-cause CFs, then change Root Cause and Root Cause Category afterwards. (RT does not allow resolved → in_progress, so a reopen cannot be tested here.)',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(3,{status:'resolved',cfs:RCF}),st(3,{cfs:{92:'Device Replacement',295:'Infra-IIG Power'}})]},
+  {id:'resolve-no-cf',name:'Resolve without root-cause CFs',desc:'Move to Customer Support and resolve with no CF values: checks how missing attributes are reported.',
+   create:{queue:NOC,cfs:{}},steps:[st(3,{status:'in_progress'}),st(3,{status:'resolved',queue:CS})]},
+  {id:'create-in-progress',name:'Created as in_progress in Customer Support',desc:'Ticket starts in_progress (no new → in_progress step), then resolves with CFs.',
+   create:{queue:CS,status:'in_progress',cfs:{}},steps:[st(3,{status:'resolved',cfs:RCF})]},
+];
+function bApplyPreset(p){
+  const missing=[], qid=n=>{if(!n)return '';const q=(BMETA?.queues||[]).find(q=>q.name===n);if(!q)missing.push(n);return q?String(q.id):''};
+  const cl=o=>JSON.parse(JSON.stringify(o));
+  SCN={subject:p.name,preset:p.id,create:{queue:qid(p.create.queue),status:p.create.status||'',cfs:cl(p.create.cfs)},
+       steps:p.steps.map(x=>({...cl(x),queue:qid(x.queue)}))};
+  bSave();bRender();
+  $('#bmsg').innerHTML=missing.length?`<span class="warn">Queue not found in RT: ${esc([...new Set(missing)].join(', '))}. Pick one by hand.</span>`:`Loaded “${esc(p.name)}”. Edit anything, then create.`;
+}
+function bPresetDesc(){const p=PRESETS.find(x=>x.id===$('#bpreset').value);$('#bpdesc').textContent=p?p.desc:''}
+const bDefault=()=>({subject:'',create:{queue:'',status:'',cfs:{}},steps:[
+  {waitSec:3,status:'in_progress',queue:'',cfs:{},comment:''},
+  {waitSec:5,status:'resolved',queue:'',cfs:{},comment:''}]});
+const bSave=()=>LS.set('bscn',SCN);
+const opt=(v,label,sel)=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(label)}</option>`;
+function bQueueOpts(sel,blank){return (blank?opt('',blank,sel):'')+(BMETA?.queues||[]).map(q=>opt(q.id,q.name,sel)).join('')}
+function bStatusOpts(sel,blank){return opt('',blank,sel)+(BMETA?.statuses||[]).map(x=>opt(x,x,sel)).join('')}
+function bCFInputs(i,cfs){return (BMETA?.customFields||[]).map(c=>`<label><span>${esc(c.name)} <span class="sub mono">${c.id}</span></span><input data-i="${i}" data-k="cf:${c.id}" value="${esc(cfs?.[c.id]||'')}" list="bcf-${c.id}" placeholder="${c.values.length?'choose or type':'type a value'}"></label>`).join('')}
+function bRender(){
+  $('#bsubject').value=SCN.subject||'';
+  $('#bqueue').innerHTML=bQueueOpts(SCN.create.queue,'');
+  if(!SCN.create.queue&&BMETA?.queues?.length){SCN.create.queue=String(BMETA.queues[0].id)}
+  $('#bstat').innerHTML=bStatusOpts(SCN.create.status,'(queue default)');
+  $('#bcreatecf').innerHTML=bCFInputs('c',SCN.create.cfs);
+  $('#bsteps').innerHTML=SCN.steps.map((st,i)=>`<div class="step">
+    <div class="head"><b>Step ${i+1}</b><span class="sub">wait</span><input class="waitin" type="number" min="0" max="120" step="0.5" data-i="${i}" data-k="waitSec" value="${st.waitSec}"><span class="sub">s, then</span><span class="sp"></span>
+      <button class="b" data-mv="${i}" data-d="-1" ${i?'':'disabled'}>↑</button><button class="b" data-mv="${i}" data-d="1" ${i<SCN.steps.length-1?'':'disabled'}>↓</button><button class="b d" data-rm="${i}">✕</button></div>
+    <div class="grid"><label>Status<select data-i="${i}" data-k="status">${bStatusOpts(st.status,'— no change —')}</select></label>
+      <label>Queue<select data-i="${i}" data-k="queue">${bQueueOpts(st.queue,'— no change —')}</select></label>
+      <label><span>Comment <span class="sub">(optional)</span></span><input data-i="${i}" data-k="comment" value="${esc(st.comment||'')}"></label></div>
+    <details ${Object.values(st.cfs||{}).some(Boolean)?'open':''}><summary class="sub" style="margin-top:8px">Custom fields</summary><div class="cfgrid">${bCFInputs(i,st.cfs)}</div></details>
+  </div>`).join('')||'<p class="muted">No steps: only the create will run.</p>';
+  const w=SCN.steps.reduce((a,s)=>a+(+s.waitSec||0),0);
+  $('#bgo').textContent=`Create ticket in RT${w?` (takes about ${Math.ceil(w)} s)`:''}`;
+}
+function bSet(e){const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined||!k)return;
+  const o=i==='c'?SCN.create:SCN.steps[+i];
+  if(k.startsWith('cf:')){o.cfs=o.cfs||{};const id=k.slice(3);if(t.value)o.cfs[id]=t.value;else delete o.cfs[id]}
+  else o[k]=k==='waitSec'?(+t.value||0):t.value;
+  bSave();if(k==='waitSec')bRender()}
+$('#builder').addEventListener('change',bSet);
+$('#bsubject').oninput=()=>{SCN.subject=$('#bsubject').value;bSave()};
+$('#bpreset').onchange=bPresetDesc;
+$('#bload').onclick=()=>{const p=PRESETS.find(x=>x.id===$('#bpreset').value);if(p)bApplyPreset(p)};
+$('#baddstep').onclick=()=>{SCN.steps.push({waitSec:3,status:'',queue:'',cfs:{},comment:''});bSave();bRender()};
+$('#breset').onclick=()=>{if(confirm('Reset to the default steps?')){SCN=bDefault();bSave();bRender()}};
+$('#bsteps').addEventListener('click',e=>{const b=e.target;
+  if(b.dataset.rm!==undefined){SCN.steps.splice(+b.dataset.rm,1)}
+  else if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;[SCN.steps[i],SCN.steps[j]]=[SCN.steps[j],SCN.steps[i]]}
+  else return;bSave();bRender()});
+async function bInit(){
+  SCN=LS.get('bscn')||bDefault();
+  $('#bpreset').innerHTML=PRESETS.map(p=>opt(p.id,p.name,SCN.preset||PRESETS[0].id)).join('');bPresetDesc();
+  try{BMETA=await api('/api/builder/meta?cf='+kpiConfig().customfieldlist.join(','))}catch(e){$('#bstatus').textContent=e.message;return}
+  $('#bstatus').className='banner '+(BMETA.enabled?'ok':'warn');
+  $('#bstatus').innerHTML=BMETA.enabled?`Connected to RT at <span class="mono">${esc(BMETA.rtUrl)}</span>${BMETA.user?` as <b>${esc(BMETA.user)}</b>`:''}.`
+    :`<b>Cannot create tickets yet.</b> ${esc(BMETA.reason)}<br><span class="sub">Add <span class="mono">RT_REST_TOKEN=…</span> (and <span class="mono">RT_REST_URL</span> if RT is not on 127.0.0.1:8084) to .env, then restart the server.</span>`;
+  $('#bgo').disabled=!BMETA.enabled;
+  document.querySelectorAll('datalist[id^="bcf-"]').forEach(d=>d.remove());
+  document.body.insertAdjacentHTML('beforeend',BMETA.customFields.map(c=>`<datalist id="bcf-${c.id}">${c.values.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`).join(''));
+  bRender();bHist();
+}
+function bHist(){const h=LS.get('bmade')||[];
+  $('#bhist').innerHTML=h.length?`<table><tr><th>Ticket</th><th>Subject</th><th>Created</th><th></th></tr>${h.map(x=>`<tr><td class="mono">${x.id}</td><td>${esc(x.subject)}</td><td class="mono">${esc(x.at)}</td><td class="row"><button class="b" data-bi="${x.id}">Inspect</button><button class="b" data-bd="${x.id}">Write KPI rows</button></td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>';
+  $$('[data-bi]').forEach(b=>b.onclick=()=>{$('#itkt').value=b.dataset.bi;tab('inspect');inspect()});
+  $$('[data-bd]').forEach(b=>b.onclick=()=>{$('#ids').value=b.dataset.bd;$('#mode button[data-m="ids"]').click();tab('run');$('#go').click()});
+}
+$('#bgo').onclick=async()=>{
+  if(!SCN.create.queue){$('#bmsg').innerHTML='<span class="bad">Choose a queue</span>';return}
+  $('#bgo').disabled=true;$('#bmsg').textContent='creating in RT… keep this tab open';$('#bout').innerHTML='';
+  try{
+    const j=await api('/api/builder/run',{subject:SCN.subject,create:SCN.create,steps:SCN.steps});
+    $('#bmsg').innerHTML=j.error?`<span class="bad">${esc(j.error)}</span>`:j.ticketId?`<span class="ok">Ticket ${j.ticketId} done</span>`:'';
+    $('#bout').innerHTML=`<table><tr><th>Step</th><th>Time (UTC)</th><th>RT said</th></tr>${j.log.map(l=>`<tr><td>${l.step?'Step '+l.step:'Create'}</td><td class="mono">${l.at}</td><td>${l.messages.map(m=>`<div>${esc(m)}</div>`).join('')}${l.error?`<div class="bad">${esc(l.error)}</div>`:''}</td></tr>`).join('')}</table>
+      ${j.ticketId?`<div class="row" style="margin-top:10px"><button class="b p" id="binspect">Inspect ticket ${j.ticketId}</button><button class="b" id="bdry">Write KPI rows</button></div>`:''}`;
+    if(j.ticketId){
+      const h=LS.get('bmade')||[];h.unshift({id:j.ticketId,subject:'[kpi-qa] '+(SCN.subject||'test'),at:fmt(nowTZ())});LS.set('bmade',h.slice(0,30));bHist();
+      $('#binspect').onclick=()=>{$('#itkt').value=j.ticketId;tab('inspect');inspect()};
+      $('#bdry').onclick=()=>{$('#ids').value=j.ticketId;$('#mode button[data-m="ids"]').click();tab('run');$('#go').click()};
+    }
+  }catch(e){$('#bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  finally{$('#bgo').disabled=!BMETA?.enabled}
+};
+
+// ---------- history ----------
+async function loadHistory(){
+  const rs=await api('/api/runs');
+  $('#hout').innerHTML=rs.length?`<table><tr><th>Run</th><th>Mode</th><th>Selection</th><th>Summary</th><th></th></tr>${rs.map(r=>`<tr><td class="mono">${r.id}</td><td>${r.request.dryRun?'dry-run':'write → '+esc(r.request.destTable)}</td><td>${r.request.ticketIds?.length?'IDs '+esc(r.request.ticketIds.join(', ')).slice(0,80):esc(`${r.request.lookup} ${r.request.from} → ${r.request.to}`)}</td><td class="mono">${esc(r.summary.line)}</td><td><button class="b" data-run="${r.id}">open</button></td></tr>`).join('')}</table>`:'<p class="muted">No runs yet.</p>';
+  $$('[data-run]').forEach(b=>b.onclick=async()=>{const run=await api('/api/runs/'+b.dataset.run);tab('run');renderRun(run,$('#result'))});
+}
+init().catch(e=>{$('#meta').innerHTML=`<span class="bad">${esc(e.message)}</span>`});
+</script>
+</body>
+</html>
